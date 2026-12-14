@@ -25,9 +25,23 @@ fun AppNavegacion() {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    var sesionIniciada by remember { mutableStateOf(true) }
+    var correoUsuario by remember { mutableStateOf("piero.guevara@tecsup.edu.pe") }
+
     var favoritosIds by remember { mutableStateOf(setOf<Int>()) }
     val onToggleFavorito: (Int) -> Unit = { id ->
         favoritosIds = if (id in favoritosIds) favoritosIds - id else favoritosIds + id
+    }
+
+    if (!sesionIniciada) {
+        PantallaLogin(
+            onIniciarSesion = { correo ->
+                correoUsuario = correo
+                sesionIniciada = true
+                Toast.makeText(context, "Sesión iniciada", Toast.LENGTH_SHORT).show()
+            }
+        )
+        return
     }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -38,6 +52,7 @@ fun AppNavegacion() {
         drawerContent = {
             AppDrawer(
                 rutaActual = rutaActual,
+                correoUsuario = correoUsuario,
                 cantidadFavoritos = favoritosIds.size,
                 onSeleccionarRuta = { nuevaRuta ->
                     scope.launch { drawerState.close() }
@@ -51,6 +66,8 @@ fun AppNavegacion() {
                 },
                 onCerrarSesion = {
                     scope.launch { drawerState.close() }
+                    navController.popBackStack("inicio", inclusive = false)
+                    sesionIniciada = false
                     Toast.makeText(context, "Sesión cerrada", Toast.LENGTH_SHORT).show()
                 }
             )
@@ -114,7 +131,7 @@ fun AppNavegacion() {
                     )
                 }
                 composable("perfil") {
-                    PantallaSeccion("Perfil", "Piero Guevara — piero.guevara@tecsup.edu.pe")
+                    PantallaSeccion("Perfil", "Piero Guevara — $correoUsuario")
                 }
             }
         }

@@ -40,6 +40,7 @@ val destinosDrawer = listOf(
 @Composable
 fun AppDrawer(
     rutaActual: String,
+    correoUsuario: String,
     cantidadFavoritos: Int,
     onSeleccionarRuta: (String) -> Unit,
     onCerrarSesion: () -> Unit
@@ -74,7 +75,7 @@ fun AppDrawer(
                     color = Color(0xFF1D1B20)
                 )
                 Text(
-                    text = "piero.guevara@tecsup.edu.pe",
+                    text = correoUsuario,
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFF6E6A75)
                 )
