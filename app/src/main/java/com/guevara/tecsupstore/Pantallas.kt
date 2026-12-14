@@ -12,7 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun PantallaInicio(onVerProducto: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun PantallaInicio(
+    onVerProducto: (Int) -> Unit,
+    favoritos: Set<Int> = emptySet(),
+    onToggleFavorito: (Int) -> Unit = {},
+    modifier: Modifier = Modifier
+) {
     var seleccionada by rememberSaveable { mutableStateOf("Todos") }
     val visibles = productos.filter { seleccionada == "Todos" || it.categoria == seleccionada }
 
@@ -30,7 +35,12 @@ fun PantallaInicio(onVerProducto: (Int) -> Unit, modifier: Modifier = Modifier) 
             visibles.groupBy { it.categoria }.forEach { (seccion, lista) ->
                 item { Text(seccion, style = MaterialTheme.typography.titleLarge) }
                 items(lista, key = { it.id }) { p ->
-                    TarjetaProducto(p) { onVerProducto(p.id) }
+                    TarjetaProducto(
+                        producto = p,
+                        esFavorito = p.id in favoritos,
+                        onToggleFavorito = onToggleFavorito,
+                        onClick = { onVerProducto(p.id) }
+                    )
                 }
             }
         }

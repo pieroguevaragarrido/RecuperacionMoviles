@@ -3,6 +3,7 @@ package com.guevara.tecsupstore
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
@@ -15,7 +16,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun TarjetaProducto(producto: Producto, onClick: () -> Unit) {
+fun TarjetaProducto(
+    producto: Producto,
+    esFavorito: Boolean = false,
+    onToggleFavorito: (Int) -> Unit = {},
+    onClick: () -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -47,15 +53,20 @@ fun TarjetaProducto(producto: Producto, onClick: () -> Unit) {
                     DropdownMenuItem(
                         text = { Text("Favoritos") },
                         leadingIcon = {
-                            Icon(Icons.Default.FavoriteBorder, contentDescription = "Favoritos")
+                            Icon(
+                                imageVector = if (esFavorito) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = "Favoritos"
+                            )
                         },
                         onClick = {
                             expanded = false
-                            Toast.makeText(
-                                context,
-                                "${producto.nombre} agregado a Favoritos",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            val mensaje = if (esFavorito) {
+                                "${producto.nombre} quitado de Favoritos"
+                            } else {
+                                "${producto.nombre} agregado a Favoritos"
+                            }
+                            onToggleFavorito(producto.id)
+                            Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
                         }
                     )
                     DropdownMenuItem(
@@ -91,4 +102,32 @@ fun TarjetaProducto(producto: Producto, onClick: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+fun TarjetaProducto(
+    producto: Producto,
+    favoritos: Set<Int>,
+    onToggleFavorito: (Int) -> Unit = {},
+    onClick: () -> Unit
+) {
+    TarjetaProducto(
+        producto = producto,
+        esFavorito = producto.id in favoritos,
+        onToggleFavorito = onToggleFavorito,
+        onClick = onClick
+    )
+}
+
+@Composable
+fun TarjetaProducto(
+    producto: Producto,
+    onClick: () -> Unit
+) {
+    TarjetaProducto(
+        producto = producto,
+        esFavorito = false,
+        onToggleFavorito = {},
+        onClick = onClick
+    )
 }

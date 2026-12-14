@@ -7,7 +7,10 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
@@ -22,6 +25,12 @@ fun AppNavegacion() {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+
+    var favoritos by rememberSaveable { mutableStateOf(setOf<Int>()) }
+
+    fun onToggleFavorito(id: Int) {
+        favoritos = if (id in favoritos) favoritos - id else favoritos + id
+    }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val rutaActual = navBackStackEntry?.destination?.route ?: "inicio"
@@ -74,7 +83,11 @@ fun AppNavegacion() {
                 modifier = Modifier.padding(padding)
             ) {
                 composable("inicio") {
-                    PantallaInicio(onVerProducto = { navController.navigate("detalle/$it") })
+                    PantallaInicio(
+                        onVerProducto = { navController.navigate("detalle/$it") },
+                        favoritos = favoritos,
+                        onToggleFavorito = { id -> onToggleFavorito(id) }
+                    )
                 }
                 composable(
                     "detalle/{id}",
