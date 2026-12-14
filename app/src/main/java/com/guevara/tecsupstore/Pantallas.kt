@@ -9,36 +9,58 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+
+private val MoradoPrincipal = Color(0xFF5B247A)
 
 @Composable
 fun PantallaInicio(
+    favoritosIds: Set<Int>,
+    onToggleFavorito: (Int) -> Unit,
     onVerProducto: (Int) -> Unit,
-    favoritos: Set<Int> = emptySet(),
-    onToggleFavorito: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var seleccionada by rememberSaveable { mutableStateOf("Todos") }
     val visibles = productos.filter { seleccionada == "Todos" || it.categoria == seleccionada }
 
     Column(modifier.padding(horizontal = 16.dp)) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = 10.dp)
+        ) {
             items(categorias) { categoria ->
                 FilterChip(
                     selected = categoria == seleccionada,
                     onClick = { seleccionada = categoria },
-                    label = { Text(categoria) }
+                    label = { Text(categoria) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MoradoPrincipal,
+                        selectedLabelColor = Color.White
+                    )
                 )
             }
         }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(bottom = 16.dp)
+        ) {
             visibles.groupBy { it.categoria }.forEach { (seccion, lista) ->
-                item { Text(seccion, style = MaterialTheme.typography.titleLarge) }
+                item {
+                    Text(
+                        text = seccion,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF3A1652),
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
                 items(lista, key = { it.id }) { p ->
                     TarjetaProducto(
                         producto = p,
-                        esFavorito = p.id in favoritos,
-                        onToggleFavorito = onToggleFavorito,
+                        esFavorito = p.id in favoritosIds,
+                        onToggleFavorito = { onToggleFavorito(p.id) },
                         onClick = { onVerProducto(p.id) }
                     )
                 }
@@ -48,46 +70,58 @@ fun PantallaInicio(
 }
 
 @Composable
-fun PantallaDetalle(id: Int, onVolver: () -> Unit, modifier: Modifier = Modifier) {
-    val producto = productos.first { it.id == id }
-    Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(producto.nombre, style = MaterialTheme.typography.headlineMedium)
-        Text("Categoría: ${producto.categoria}")
-        Text("S/ %.2f".format(producto.precio))
-        Button(onClick = onVolver) { Text("Volver") }
-    }
-}
-
-@Composable
 fun PantallaFavoritos(
-    favoritos: Set<Int>,
+    favoritosIds: Set<Int>,
     onToggleFavorito: (Int) -> Unit,
     onVerProducto: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val listaFavoritos = productos.filter { it.id in favoritos }
+    val listaFavoritos = productos.filter { it.id in favoritosIds }
 
     if (listaFavoritos.isEmpty()) {
-        PantallaSeccion(
-            titulo = "Favoritos",
-            mensaje = "Aún no tienes productos favoritos.",
-            modifier = modifier
-        )
+        PantallaSeccion("Favoritos", "Aún no has agregado productos a favoritos.")
     } else {
         LazyColumn(
             modifier = modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(vertical = 12.dp)
         ) {
             items(listaFavoritos, key = { it.id }) { p ->
                 TarjetaProducto(
                     producto = p,
                     esFavorito = true,
-                    onToggleFavorito = onToggleFavorito,
+                    onToggleFavorito = { onToggleFavorito(p.id) },
                     onClick = { onVerProducto(p.id) }
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun PantallaDetalle(id: Int, onVolver: () -> Unit, modifier: Modifier = Modifier) {
+    val producto = productos.first { it.id == id }
+    Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = producto.nombre,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Text("Categoría: ${producto.categoria}", color = Color(0xFF6E6A75))
+        Text(
+            text = "S/ %.2f".format(producto.precio),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MoradoPrincipal
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(
+            onClick = onVolver,
+            colors = ButtonDefaults.buttonColors(containerColor = MoradoPrincipal)
+        ) {
+            Text("Volver")
         }
     }
 }
@@ -102,8 +136,8 @@ fun PantallaSeccion(titulo: String, mensaje: String, modifier: Modifier = Modifi
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(titulo, style = MaterialTheme.typography.headlineSmall)
-            Text(mensaje, style = MaterialTheme.typography.bodyMedium)
+            Text(titulo, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(mensaje, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF6E6A75))
         }
     }
 }

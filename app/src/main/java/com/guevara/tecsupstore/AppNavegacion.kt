@@ -5,18 +5,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import kotlinx.coroutines.launch
+
+private val MoradoPrincipal = Color(0xFF5B247A)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,10 +25,9 @@ fun AppNavegacion() {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    var favoritos by rememberSaveable { mutableStateOf(setOf<Int>()) }
-
-    fun onToggleFavorito(id: Int) {
-        favoritos = if (id in favoritos) favoritos - id else favoritos + id
+    var favoritosIds by remember { mutableStateOf(setOf<Int>()) }
+    val onToggleFavorito: (Int) -> Unit = { id ->
+        favoritosIds = if (id in favoritosIds) favoritosIds - id else favoritosIds + id
     }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -40,7 +38,7 @@ fun AppNavegacion() {
         drawerContent = {
             AppDrawer(
                 rutaActual = rutaActual,
-                cantidadFavoritos = favoritos.size,
+                cantidadFavoritos = favoritosIds.size,
                 onSeleccionarRuta = { nuevaRuta ->
                     scope.launch { drawerState.close() }
                     if (nuevaRuta != rutaActual) {
@@ -59,6 +57,7 @@ fun AppNavegacion() {
         }
     ) {
         Scaffold(
+            containerColor = Color.White,
             topBar = {
                 TopAppBar(
                     title = {
@@ -68,13 +67,18 @@ fun AppNavegacion() {
                             "perfil" -> "Perfil"
                             else -> "TECSUP Store"
                         }
-                        Text(titulo)
+                        Text(titulo, fontWeight = FontWeight.Bold)
                     },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = "Abrir menú")
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MoradoPrincipal,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White
+                    )
                 )
             }
         ) { padding ->
@@ -85,9 +89,9 @@ fun AppNavegacion() {
             ) {
                 composable("inicio") {
                     PantallaInicio(
-                        onVerProducto = { navController.navigate("detalle/$it") },
-                        favoritos = favoritos,
-                        onToggleFavorito = { id -> onToggleFavorito(id) }
+                        favoritosIds = favoritosIds,
+                        onToggleFavorito = onToggleFavorito,
+                        onVerProducto = { navController.navigate("detalle/$it") }
                     )
                 }
                 composable(
@@ -104,13 +108,13 @@ fun AppNavegacion() {
                 }
                 composable("favoritos") {
                     PantallaFavoritos(
-                        favoritos = favoritos,
-                        onToggleFavorito = { id -> onToggleFavorito(id) },
+                        favoritosIds = favoritosIds,
+                        onToggleFavorito = onToggleFavorito,
                         onVerProducto = { navController.navigate("detalle/$it") }
                     )
                 }
                 composable("perfil") {
-                    PantallaSeccion("Perfil", "Estudiante Guevara — guevara@tecsup.edu.pe")
+                    PantallaSeccion("Perfil", "Piero Guevara — piero.guevara@tecsup.edu.pe")
                 }
             }
         }
