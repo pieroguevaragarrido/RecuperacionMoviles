@@ -40,6 +40,7 @@ fun AppNavegacion() {
         drawerContent = {
             AppDrawer(
                 rutaActual = rutaActual,
+                cantidadFavoritos = favoritos.size,
                 onSeleccionarRuta = { nuevaRuta ->
                     scope.launch { drawerState.close() }
                     if (nuevaRuta != rutaActual) {

@@ -34,6 +34,7 @@ val destinosDrawer = listOf(
 @Composable
 fun AppDrawer(
     rutaActual: String,
+    cantidadFavoritos: Int = 0,
     onSeleccionarRuta: (String) -> Unit,
     onCerrarSesion: () -> Unit
 ) {
@@ -78,6 +79,9 @@ fun AppDrawer(
             NavigationDrawerItem(
                 label = { Text(destino.titulo) },
                 icon = { Icon(destino.icono, contentDescription = destino.titulo) },
+                badge = if (destino.ruta == "favoritos" && cantidadFavoritos > 0) {
+                    { Badge { Text(cantidadFavoritos.toString()) } }
+                } else null,
                 selected = rutaActual == destino.ruta,
                 onClick = { onSeleccionarRuta(destino.ruta) },
                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
