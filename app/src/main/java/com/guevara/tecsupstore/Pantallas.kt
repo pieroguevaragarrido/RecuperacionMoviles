@@ -59,6 +59,40 @@ fun PantallaDetalle(id: Int, onVolver: () -> Unit, modifier: Modifier = Modifier
 }
 
 @Composable
+fun PantallaFavoritos(
+    favoritos: Set<Int>,
+    onToggleFavorito: (Int) -> Unit,
+    onVerProducto: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val listaFavoritos = productos.filter { it.id in favoritos }
+
+    if (listaFavoritos.isEmpty()) {
+        PantallaSeccion(
+            titulo = "Favoritos",
+            mensaje = "Aún no tienes productos favoritos.",
+            modifier = modifier
+        )
+    } else {
+        LazyColumn(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(listaFavoritos, key = { it.id }) { p ->
+                TarjetaProducto(
+                    producto = p,
+                    esFavorito = true,
+                    onToggleFavorito = onToggleFavorito,
+                    onClick = { onVerProducto(p.id) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun PantallaSeccion(titulo: String, mensaje: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxSize(),

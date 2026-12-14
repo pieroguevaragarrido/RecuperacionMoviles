@@ -103,7 +103,11 @@ fun AppNavegacion() {
                     PantallaSeccion("Mis pedidos", "Aún no tienes pedidos registrados.")
                 }
                 composable("favoritos") {
-                    PantallaSeccion("Favoritos", "Tus productos favoritos aparecerán aquí.")
+                    PantallaFavoritos(
+                        favoritos = favoritos,
+                        onToggleFavorito = { id -> onToggleFavorito(id) },
+                        onVerProducto = { navController.navigate("detalle/$it") }
+                    )
                 }
                 composable("perfil") {
                     PantallaSeccion("Perfil", "Estudiante Guevara — guevara@tecsup.edu.pe")
